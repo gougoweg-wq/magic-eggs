@@ -16,14 +16,14 @@ const store = {
 const STR = {
   ru: {
     tag: 'Книжка-задачник', title: 'Волшебные<em>яйца</em>',
-    story: 'На острове спрятались шесть яиц. На каждом яйце бирка с числом. Реши пример и нажми на яйцо с ответом: оно треснет. Два верных ответа — и кто-то вылупится. Золотое яйцо откроется последним.',
+    story: 'На острове спрятались шесть яиц. Одно яйцо светится — оно ждёт ответа. Реши пример и найди бирку с ответом: она может висеть на яйце или на камне. Верный ответ — и светящееся яйцо треснет. Два ответа — и кто-то вылупится. Золотое яйцо откроется последним.',
     chapters: 'Выбери главу', diff: 'Какие яйца?', d: ['Маленькие', 'Средние', 'Большие'], play: 'Открыть книгу', loading: 'Загрузка…',
     soundOn: 'Звук: вкл', soundOff: 'Звук: выкл',
     topics: { col: 'Столбиком', add: 'Сложение', sub: 'Вычитание', mul: 'Умножение', div: 'Деление', mix: 'Всё вместе', frac: 'Дроби', pct: 'Проценты', eq: 'Уравнения' },
     nogl: 'На этом компьютере нет 3D-графики, поэтому остров будет нарисован попроще. Играть можно!',
-    findEgg: 'Найди яйцо с ответом', findX: 'Найди яйцо, где написан x', golden: 'Золотое яйцо! Найди ответ',
+    findEgg: 'Нажми на бирку с ответом', findX: 'Нажми на бирку, где написан x', golden: 'Золотое яйцо! Нажми на ответ',
     colOn: 'Столбиком', colOff: 'В строчку', say: 'Прочитать',
-    why: 'Посмотри, как решить:', nowTap: 'Теперь нажми на подсвеченное яйцо',
+    why: 'Посмотри, как решить:', nowTap: 'Теперь нажми на подсвеченную бирку',
     streak: n => `серия ×${n}`, crack: 'Тук-тук! Ещё один ответ — и кто-то вылупится', super: 'Суперудар! Яйцо открывается сразу',
     hatched: n => `Вылупился ${n}!`, goldLocked: 'Золотое яйцо откроется последним', goldReady: 'Осталось золотое яйцо!',
     pause: 'Пауза', pauseSub: 'Зверята подождут. Время не идёт.', resume: 'Продолжить', menu: 'В меню',
@@ -35,19 +35,19 @@ const STR = {
   },
   en: {
     tag: 'A puzzle picture book', title: 'Magic<em>Eggs</em>',
-    story: 'Six eggs are hidden on the island. Each egg has a number tag. Solve the sum and tap the egg with the answer: it cracks. Two right answers and something hatches. The golden egg opens last.',
+    story: 'Six eggs are hiding on the island. One egg is glowing: it is waiting for an answer. Solve the problem and find the tag with the answer. It could be on an egg or on a stone. Get it right and the glowing egg cracks. Two right answers and something hatches! The golden egg opens last.',
     chapters: 'Pick a chapter', diff: 'Which eggs?', d: ['Small', 'Medium', 'Big'], play: 'Open the book', loading: 'Loading…',
     soundOn: 'Sound: on', soundOff: 'Sound: off',
     topics: { col: 'Columns', add: 'Addition', sub: 'Subtraction', mul: 'Multiplying', div: 'Dividing', mix: 'All mixed', frac: 'Fractions', pct: 'Percents', eq: 'Equations' },
     nogl: 'This computer has no 3D graphics, so the island will be drawn more simply. You can still play!',
-    findEgg: 'Find the egg with the answer', findX: 'Find the egg that shows x', golden: 'The golden egg! Find the answer',
+    findEgg: 'Tap the tag with the answer', findX: 'Tap the tag that shows x', golden: 'The golden egg! Tap the answer',
     colOn: 'In columns', colOff: 'In a row', say: 'Read aloud',
-    why: 'Here is how to solve it:', nowTap: 'Now tap the glowing egg',
+    why: 'Here is how to solve it:', nowTap: 'Now tap the glowing tag',
     streak: n => `streak ×${n}`, crack: 'Knock knock! One more answer and something hatches', super: 'Super hit! The egg opens at once',
     hatched: n => `A ${n} hatched!`, goldLocked: 'The golden egg opens last', goldReady: 'Only the golden egg is left!',
     pause: 'Paused', pauseSub: 'The animals will wait. No clock is running.', resume: 'Resume', menu: 'Menu',
     win: 'Everybody hatched!', winText: 'A chick, a kitten, a puppy, a piglet, a foal and a unicorn now live on your island. Tap them and they jump.',
-    solved: 'Sums', first: 'First try', bestStreak: 'Best streak', time: 'Time',
+    solved: 'Problems', first: 'First try', bestStreak: 'Best streak', time: 'Time',
     newBest: 'New chapter record!', bestWas: s => `Chapter record: ${s}`, next: 'Bigger eggs', again: 'Play again', nextCh: 'Next chapter',
     names: { chick: 'chick', cat: 'kitten', puppy: 'puppy', pig: 'piglet', pony: 'foal', unicorn: 'unicorn' },
     sayOps: { '+': 'plus', '−': 'minus', '×': 'times', '÷': 'divided by' }, sayLang: 'en-US',
@@ -365,6 +365,14 @@ function buildWorld() {
   }
   Object.assign(W, {
     frame, positionTags,
+    // видна ли бирка на экране и не закрыта ли карточкой задачи / кнопками
+    onScreen(kind, i) {
+      if (kind === 'egg') { const v = W.eggMeshes[i]; proj.copy(v.m.position); proj.y += .95 * v.k; } else { proj.copy(stones[i].position); proj.y += 1.05; }
+      proj.project(camera); if (proj.z > 1) return false;
+      const x = (proj.x * .5 + .5) * innerWidth, y = (-proj.y * .5 + .5) * innerHeight;
+      if (x < 40 || x > innerWidth - 40 || y < 70 || y > innerHeight - 20) return false;
+      const c = $('card').getBoundingClientRect(); return !(x > c.left - 40 && x < c.right + 40 && y > c.top - 10);
+    },
     reset() { animals.forEach(a => scene.remove(a.g)); animals = []; if (rainbow) { scene.remove(rainbow); rainbow = null; } blocked.clear();
       W.eggMeshes.forEach((v, i) => { v.m.visible = v.glow.visible = true; v.m.material = v.mats[0]; v.m.scale.set(v.k, 1.3 * v.k, v.k); blocked.add(hk(EGGS[i].pos[0], EGGS[i].pos[1])); });
       const mare = addAnimal('mare', 5.5, -2.5, 'paddock'); W.mare = mare; night = nightTarget = 0; fireworks = 0; },
@@ -420,16 +428,16 @@ function newProblem() {
   const goldIdx = EGGS.findIndex(d => d.gold);
   const targetIdx = open.length ? pick(open) : goldIdx;
   eggs.forEach((e, i) => e.target = false);
-  prob = MathGen.make(topic, diff, lang); firstTry = true; busy = false;
+  const stage = Math.min(1, eggs.reduce((s, e) => s + e.cracks, 0) / 11); // сложность растёт к концу раунда
+  prob = MathGen.make(topic, diff, lang, undefined, stage); firstTry = true; busy = false;
   const n = diff === 0 ? 3 : 4; const opts = MathGen.choices(prob, n);
-  const others = opts.filter(v => v !== prob.a);
-  // кто держит неверные бирки: другие яйца (кроме золотого), потом камни
-  const pool = open.filter(i => i !== targetIdx).map(i => ['egg', i]).sort(() => Math.random() - .5)
-    .concat(STONES.map((s, i) => ['stone', i]).sort(() => Math.random() - .5));
+  // бирки (и ответ тоже) висят на случайных местах: яйца и камни, так что по месту ответ не угадать
+  let pool = open.map(i => ['egg', i]).concat(targetIdx === goldIdx ? [['egg', goldIdx]] : [], STONES.map((s, i) => ['stone', i])).sort(() => Math.random() - .5);
+  if (GL) { const seen = pool.filter(h => W.onScreen(h[0], h[1])); if (seen.length >= n) pool = seen.concat(pool.filter(h => !seen.includes(h))); }
+  eggs[targetIdx].target = true;
   holders.forEach(hd => { hd.value = null; hd.tagEl.hidden = true; hd.tagEl.className = 'tag'; });
   const setTag = (kind, i, v) => { const hd = holders.find(h => h.kind === kind && h.i === i); hd.value = v; hd.tagEl.textContent = v; hd.tagEl.hidden = false; };
-  setTag('egg', targetIdx, prob.a);
-  others.forEach((v, k) => setTag(pool[k][0], pool[k][1], v));
+  opts.forEach((v, k) => setTag(pool[k][0], pool[k][1], v));
   prob.target = targetIdx;
   colView = !!prob.col; drawCard(); drawFlat();
   $('why').hidden = true;
@@ -458,12 +466,12 @@ function tapHolder(kind, i) {
   if (kind === 'egg' && EGGS[i].gold && eggs.some((e, j) => !EGGS[j].gold && !e.hatched) && hd.value == null) { if (GL) W.wrong('egg', i); sfx.no(); toast(S().goldLocked); return; }
   if (hd.value == null) { if (GL) W.wrong(kind, i); return; }
   if (hd.tagEl.classList.contains('no')) return;
-  if (hd.value === prob.a && kind === 'egg' && i === prob.target) return right(i);
+  if (hd.value === prob.a) return right(prob.target, hd);
   wrong(hd);
 }
-function right(i) {
+function right(i, tapped) {
   busy = true; solved++; if (firstTry) { firstOK++; streak++; bestStreak = Math.max(bestStreak, streak); } drawStreak(true);
-  sfx.ok(); const hd = holders.find(h => h.kind === 'egg' && h.i === i); hd.tagEl.className = 'tag ok';
+  sfx.ok(); tapped.tagEl.className = 'tag ok';
   const e = eggs[i]; e.target = false;
   const superHit = firstTry && streak >= 3 && streak % 3 === 0 && e.cracks === 0 && !EGGS[i].gold;
   e.cracks += superHit ? 2 : 1; e.squash = 1; e.wobble = .6; crackSnd();
@@ -486,7 +494,7 @@ function wrong(hd) {
   // показываем решение и подсвечиваем нужное яйцо; остальные бирки гаснут
   const s = S(), w = $('why'); w.hidden = false;
   w.innerHTML = `<b>${s.why}</b><ol>${prob.steps.map(x => `<li>${x}</li>`).join('')}</ol><div>${s.nowTap}</div>`;
-  holders.forEach(h => { if (h.value == null) return; if (h.kind === 'egg' && h.i === prob.target) h.tagEl.classList.add('hint'); else h.tagEl.classList.add('dim'); });
+  holders.forEach(h => { if (h.value == null) return; if (h.value === prob.a) h.tagEl.classList.add('hint'); else h.tagEl.classList.add('dim'); });
   eggs[prob.target].target = true;
 }
 
@@ -543,7 +551,7 @@ addEventListener('pointerdown', () => { if (!muted) ac(); }, { once: true });
 
 // ---------- меню ----------
 function drawMenu() {
-  const s = S(); document.documentElement.lang = lang;
+  const s = S(); document.documentElement.lang = lang; document.title = lang === 'en' ? 'Magic Eggs' : 'Волшебные яйца'; $('shelf').setAttribute('aria-label', lang === 'en' ? 'Eggs' : 'Яйца'); $('bPause').setAttribute('aria-label', s.pause); $('bSound').setAttribute('aria-label', lang === 'en' ? 'Sound' : 'Звук');
   $('mTag').textContent = s.tag; $('mTitle').innerHTML = s.title; $('mStory').textContent = s.story; $('mCh').textContent = s.chapters; $('mDf').textContent = s.diff;
   const bests = store.get('best', {});
   $('chapters').innerHTML = TOPICS.map((t, i) => { let st = 0; for (let d = 0; d < 3; d++) { const b = bests[t + ':' + d]; if (b) st = Math.max(st, b.stars); }
