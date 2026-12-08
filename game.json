@@ -1,0 +1,9 @@
+{
+  "id": "magic-eggs",
+  "title_ru": "Волшебные яйца",
+  "title_en": "Magic Eggs",
+  "topics": ["col", "add", "sub", "mul", "div", "mix", "frac", "pct", "eq"],
+  "difficulties": ["easy", "medium", "hard"],
+  "thumbnail": "thumb.webp",
+  "entry": "index.html"
+}
